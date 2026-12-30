@@ -51,11 +51,30 @@ This is useful if you are unsure about the number of lines that will be found.
 $ grep -c PAIRED SraRunTable.txt
 ```
 
+By default, `grep` searches are case-sensitive, so searching for `paired` returns no matches because the file contains `PAIRED` in uppercase:
+
+```bash
+$ grep paired SraRunTable.txt
+```
+
 You can use case-insensitive searching with the `-i` flag.
 This is useful if you are unsure if what you are searching for is in upper- or lower-case or a mix.
 
 ```bash
 $ grep -i paired SraRunTable.txt
+```
+
+By default, `grep` also matches lines where your search string appears as part of a longer word.
+For example, searching for sample `ZDB16` matches rows for both `ZDB16` and `ZDB165`:
+
+```bash
+$ grep ZDB16 SraRunTable.txt
+```
+
+To restrict matches to complete words (excluding longer names such as `ZDB165`), add the `-w` (`--word-regexp`) flag:
+
+```bash
+$ grep -w ZDB16 SraRunTable.txt
 ```
 
 The `-v` option for `grep` search stands for `--invert-match` meaning `grep` will now only display the
@@ -77,6 +96,8 @@ pattern `SINGLE`.
 
 2. Count the number of single-end samples and the header line.
 
+3. Count the number of entries matching the exact sample name `ZDB16` without matching `ZDB165`.
+
 :::::::::::::::  solution
 
 ## Solution
@@ -93,15 +114,21 @@ pattern `SINGLE`.
 36
 ```
 
+3. `grep -c -w ZDB16 SraRunTable.txt`
+
+```
+1
+```
+
 :::::::::::::::::::::::::
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 
 ## Redirecting output
 
-`grep` allowed us to identify sequences in our FASTQ files that match a particular pattern.
-All of these sequences were printed to our terminal screen, but in order to work with these
-sequences and perform other operations on them, we will need to capture that output in some
+`grep` allowed us to identify lines in our SRA metadata file that match a particular pattern.
+All of these matching lines were printed to our terminal screen, but in order to work with these
+results and perform other operations on them, we will need to capture that output in some
 way.
 
 We can do this with something called "redirection". The idea is that
@@ -209,7 +236,7 @@ $ less metadata.txt
 ```
 
 Notice that the paired-end samples are no longer present in the output `metadata.txt` file. This is
-because the our second search overwrote the results of the first search.
+because our second search overwrote the results of the first search.
 
 We can avoid overwriting our files by using the command `>>`. `>>` is known as the "append redirect" and will append new output to the end of a file, rather than overwriting it.
 
@@ -284,7 +311,7 @@ efficiently.
 
 ## File manipulation and more practices with pipes
 
-To practice a bit more with the tools we've added to our tool kit so far and learn a few extra ones you can follow [this extra lesson](Extra_lesson.md) which uses the SRA metadata file.
+To practice a bit more with the tools we've added to our tool kit so far and learn a few extra ones you can follow [this extra lesson](../instructors/Extra_lesson.md) which uses the SRA metadata file.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 
@@ -360,7 +387,7 @@ When writing a loop, you will not be able to return to previous lines once you h
 
 - <kbd>Ctrl</kbd>\+<kbd>C</kbd>
 
-If you notice a mistake that is going to prevent your loop for executing correctly.
+If you notice a mistake that is going to prevent your loop from executing correctly.
 
 Note that we are using `>>` to append the text to our `seq_info.txt` file. If we used `>`, the `seq_info.txt` file would be rewritten
 every time the loop iterates, so it would only have text from the last variable used. Instead, `>>` adds to the end of the file.
@@ -389,7 +416,7 @@ $ basename SRR097977.fastq .fasta
 SRR097977.fastq
 ```
 
-Basename is really powerful when used in a for loop. It allows to access just the file prefix, which you can use to name things. Let's try this.
+Basename is really powerful when used in a for loop. It allows us to access just the file prefix, which you can use to name things. Let's try this.
 
 Inside our for loop, we create a new name variable. We call the basename function inside the parenthesis, then give our variable name from the for loop, in this case `${filename}`, and finally state that `.fastq` should be removed from the file name. It's important to note that we're not changing the actual files, we're creating a new variable called name. The line > echo $name will print to the terminal the variable name each time the for loop runs. Because we are iterating over two files, we expect to see two lines of output.
 
@@ -450,6 +477,41 @@ $ for filename in *_2019.txt
 > mv ${filename} ${name}.txt
 > done
 ```
+
+:::::::::::::::::::::::::
+
+::::::::::::::::::::::::::::::::::::::::::::::::::
+
+:::::::::::::::::::::::::::::::::::::::  challenge
+
+## Exercise
+
+Combine a `for` loop, `basename`, `grep`, and append redirection (`>>`) to extract the
+accession prefix from each `.fastq` file in `~/shell_data/untrimmed_fastq` and save its
+matching metadata row from `../sra_metadata/SraRunTable.txt` into a new file named
+`fastq_metadata.txt`.
+
+How many lines are in `fastq_metadata.txt` afterwards?
+
+:::::::::::::::  solution
+
+## Solution
+
+```bash
+$ for filename in *.fastq
+> do
+> name=$(basename "${filename}" .fastq)
+> grep "${name}" ../sra_metadata/SraRunTable.txt >> fastq_metadata.txt
+> done
+$ wc -l fastq_metadata.txt
+```
+
+```output
+2 fastq_metadata.txt
+```
+
+Using `>>` appends each sample's metadata row rather than overwriting `fastq_metadata.txt`
+on every iteration, producing one line for `SRR097977` and one line for `SRR098026`.
 
 :::::::::::::::::::::::::
 
