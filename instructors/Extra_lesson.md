@@ -4,7 +4,7 @@ title: File manipulation
 
 ## File manipulation and more practice with pipes
 
-Let's use the tools we've added to our tool kit so far, along with a few new ones, to example our SRA metadata file. First, let's navigate to the correct directory.
+Let's use the tools we've added to our tool kit so far, along with a few new ones, to examine our SRA metadata file. First, let's navigate to the correct directory.
 
 ```bash
 $ cd
@@ -247,7 +247,7 @@ $ grep 29-May-14 SraRunTable.txt > SraRunTable_29-May-14.txt
 
 ::::::::::::::::::::::::::::::::::::::::::::::::::
 
-## Making code more customizeable using command line arguments
+## Making code more customizable using command line arguments
 
 In Lesson 05 (Writing Scripts) we used the `grep` command line tool to look for FASTQ records with
 lots of Ns from all the .fastq files in our current folder using the following code:
@@ -256,13 +256,13 @@ lots of Ns from all the .fastq files in our current folder using the following c
 $ grep -B1 -A2 -h NNNNNNNNNN *.fastq | grep -v '^--' > scripted_bad_reads.txt
 ```
 
-This is very useful, but could be more customizeable. We may want to be able to run this command
+This is very useful, but could be more customizable. We may want to be able to run this command
 over and over again without needing to copy and paste it and allow the user to specify exactly which
 file they want to examine for bad reads.
 
 We can accomplish these goals by including the above command in a script that takes in user input
 via a command line argument. We can slightly modify our `bad-reads-script.sh` file to do so. Use
-`c` to copy your `bad-reads-script.sh` into a new script called `custom-bad-reads-script.sh`. Make
+`cp` to copy your `bad-reads-script.sh` into a new script called `custom-bad-reads-script.sh`. Make
 the following modifications to `custom-bad-reads-script.sh`:
 
 ```bash
@@ -294,9 +294,8 @@ NNNNNNNNNNNNNNNNANNNNNNNNNNNNNNNNNN
 NNNNNNNNNNNNNNNNANNNNNNNNNNNNNNNNNN
 ```
 
-This should be same output as using our original code and manually modifying the
-original standalone code on the command line to "SRR098026.fastq" on the command line,
-which should give us the same output as above:
+This should produce the same output as manually modifying the original standalone
+command to use `"SRR098026.fastq"`:
 
 ```bash
 $ grep -B1 -A2 -h NNNNNNNNNN SRR098026.fastq | grep -v '^--' > scripted_bad_reads.txt
